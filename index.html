@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A private, browser-local log for synthetic monthly electricity meter readings.">
+<title>Meter Check</title>
+<style>
+:root{color-scheme:light;font-family:system-ui,sans-serif;color:#162c2e;background:#f2f6f5;line-height:1.5}
+*{box-sizing:border-box}
+body{margin:0}
+header{background:#102e30;color:#fff;border-bottom:5px solid #9ee3bf}
+.wrap{width:min(100% - 2rem, 64rem);margin:auto}
+header .wrap{padding:3.4rem 0 3rem}
+.brand{display:inline-grid;place-items:center;width:2.65rem;height:2.65rem;background:#aaf0c9;color:#102e30;border-radius:.7rem;font-size:1.45rem;font-weight:800}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2.65rem,7vw,4.5rem);letter-spacing:-.065em;line-height:1.05;margin:.8rem 0 .5rem}
+header p{color:#d1e6df;font-size:1.08rem}
+main.wrap{padding:2rem 0}
+.grid{display:grid;grid-template-columns:minmax(0, 2fr) minmax(0, 3fr);gap:1.25rem;align-items:start}
+.card{background:#fff;border:1px solid #d5e1dd;border-radius:1rem;padding:clamp(1rem,3vw,1.75rem);min-width:0}
+h2{font-size:1.35rem;letter-spacing:-.03em}
+.sub,.empty p,.privacy{color:#425b58}
+form{margin-top:1.35rem}
+.field{margin-bottom:1rem;min-width:0}
+label{display:block;font-weight:650;margin-bottom:.35rem}
+input,button{font:inherit;border-radius:.55rem;min-height:3rem;width:100%}
+input{min-width:0;display:block;padding:.55rem .7rem;border:1px solid #819693;background:#fff;color:inherit}
+button{padding:.6rem .8rem;border:1px solid transparent;background:#14554b;color:white;font-weight:700;cursor:pointer}
+button:hover{background:#0d423a}
+:focus-visible{outline:3px solid #15775d;outline-offset:3px}
+[aria-invalid=true]{border-color:#a52323}
+.required-error{display:none}
+.required-error.visible,
+form:not(.validation-ready):is(:target,:has(button:focus)) input:invalid + .required-error{display:block}
+.error{color:#9b2121;font-size:.9rem;font-weight:600}
+.error:not(:empty),#status:not(:empty){margin-top:.35rem}
+.field .error:not(:empty){padding:.4rem .6rem;border-left:3px solid #9b2121;background:#fff1f1;font-size:1rem}
+#status{color:#14554b;font-size:.9rem}
+.empty{margin-top:1.2rem;padding:2rem .8rem;text-align:center;background:#f5faf8;border:1px dashed #afc7be;border-radius:.75rem}
+.empty strong{display:block;margin-bottom:.25rem}
+table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:1rem}
+th,td{text-align:left;padding:.75rem .35rem;border-bottom:1px solid #dce5e1;overflow-wrap:anywhere}
+th:nth-child(2),td:nth-child(2),th:nth-child(3),td:nth-child(3){text-align:right}
+th,td{vertical-align:top}
+th:last-child{width:28%}
+.badge{display:inline-block;max-width:100%;padding:.2rem .4rem;border-radius:.35rem;background:#ffe7b8;color:#593600;font-size:.875rem;font-weight:700}
+td:nth-child(2),td:nth-child(3){font-variant-numeric:tabular-nums}
+.privacy{margin-top:1.25rem;padding:.85rem 1rem;background:#e1f0e9;border-radius:.65rem}
+@media(max-width:42rem){.grid{grid-template-columns:minmax(0,1fr)}header .wrap{padding:2rem 0}main.wrap{padding-top:1rem}th,td{padding:.65rem .25rem;font-size:.875rem}}
+
+#history-cards{display:none;gap:.75rem;margin:1rem 0 0;padding:0;list-style:none}
+#history-cards li{min-width:0;padding:.9rem;border:1px solid #d5e1dd;border-radius:.75rem;background:#f5faf8}
+#history-cards dl{margin:0}
+#history-cards dt{margin-top:.65rem;color:#425b58;font-size:.875rem;font-weight:650}
+#history-cards dt:first-child{margin-top:0}
+#history-cards dd{margin:0}
+#history-cards .meter-value{overflow-wrap:anywhere}
+#history-cards .badge{font-size:.875rem}
+@media (max-width: 480px){
+  #history{display:none}
+  #history-cards:not([hidden]){display:grid}
+}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<span class="brand" aria-hidden="true">ϟ</span>
+<h1>Meter Check</h1>
+<p>Your monthly electricity meter log.</p>
+</div></header>
+<main class="wrap">
+<div class="grid">
+<section class="card" aria-labelledby="add-title">
+<h2 id="add-title">Add a reading</h2>
+<p class="sub">Use synthetic readings only.</p>
+<noscript><p class="error">Download this HTML file and open it in a browser with JavaScript enabled.</p></noscript>
+<form id="reading-form" action="#reading-form" novalidate>
+<div class="field">
+<label for="month">Month</label>
+<input id="month" type="month" placeholder="YYYY-MM" required aria-describedby="month-required month-error">
+<p class="error required-error" id="month-required">Enter a month.</p>
+<p class="error" id="month-error"></p>
+</div>
+<div class="field">
+<label for="reading">Meter reading (kWh)</label>
+<input id="reading" type="text" inputmode="decimal" placeholder="e.g. 12450.5" required aria-describedby="reading-required reading-error">
+<p class="error required-error" id="reading-required">Enter a meter reading.</p>
+<p class="error" id="reading-error"></p>
+</div>
+<button type="submit">Save reading</button>
+<p class="error" id="storage-error" role="alert"></p>
+<p id="status" role="status"></p>
+</form>
+</section>
+<section class="card history-panel" aria-labelledby="history-title">
+<h2 id="history-title">Reading history</h2>
+<p class="sub">Newest month first. Usage is the change since the previous recorded month.</p>
+<div class="empty" id="empty" hidden><strong>No readings yet</strong><p>Add your first synthetic reading to start your log.</p></div>
+<div id="history-content">
+<table role="table" id="history" aria-labelledby="history-title">
+<thead role="rowgroup"><tr role="row"><th role="columnheader" scope="col">Month</th><th role="columnheader" scope="col">Reading (kWh)</th><th role="columnheader" scope="col">Monthly usage (kWh)</th><th role="columnheader" scope="col">Comparison status</th></tr></thead>
+<tbody role="rowgroup">
+<tr><td><time datetime="2026-11">November 2026</time></td><td>1,270</td><td>150</td><td><span class="badge">Abnormal use</span></td></tr>
+<tr><td><time datetime="2026-10">October 2026</time></td><td>1,120</td><td>120</td><td>No comparison</td></tr>
+<tr><td><time datetime="2026-09">September 2026</time></td><td>1,000</td><td>Baseline</td><td>No comparison</td></tr>
+</tbody>
+</table>
+<ol id="history-cards" role="list" aria-labelledby="history-title">
+  <li><dl>
+    <dt>Month:</dt><dd><time datetime="2026-11">November 2026</time></dd>
+    <dt>Meter reading:</dt><dd class="meter-value">1,270 kWh</dd>
+    <dt>Monthly usage:</dt><dd class="meter-value">150 kWh</dd>
+    <dt>Comparison status:</dt><dd><span class="badge">Abnormal use</span></dd>
+  </dl></li>
+  <li><dl>
+    <dt>Month:</dt><dd><time datetime="2026-10">October 2026</time></dd>
+    <dt>Meter reading:</dt><dd class="meter-value">1,120 kWh</dd>
+    <dt>Monthly usage:</dt><dd class="meter-value">120 kWh</dd>
+    <dt>Comparison status:</dt><dd>No comparison</dd>
+  </dl></li>
+  <li><dl>
+    <dt>Month:</dt><dd><time datetime="2026-09">September 2026</time></dd>
+    <dt>Meter reading:</dt><dd class="meter-value">1,000 kWh</dd>
+    <dt>Monthly usage:</dt><dd>Baseline</dd>
+    <dt>Comparison status:</dt><dd>No comparison</dd>
+  </dl></li>
+</ol>
+</div>
+</section>
+</div>
+<p class="privacy"><strong>Stored in this browser.</strong> This preview starts with three synthetic readings when opened with an empty log. Any changes stay in this browser.</p>
+</main>
+<script>
+'use strict';
+
+const form = document.querySelector('form');
+const month = document.querySelector('#month');
+const reading = document.querySelector('#reading');
+const status = document.querySelector('#status');
+const storageError = document.querySelector('#storage-error');
+const historyTable = document.querySelector('#history');
+const historyCards = document.querySelector('#history-cards');
+const empty = document.querySelector('#empty');
+const storagePrefix = 'meter-check:reading:';
+const monthPattern = /^(\d{4})-(0[1-9]|1[0-2])$/;
+const monthFormat = new Intl.DateTimeFormat('en-GB', {
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC'
+});
+const numberFormat = new Intl.NumberFormat('en-GB', { maximumSignificantDigits: 21 });
+
+function currentMonth() {
+  const today = new Date();
+  return today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
+}
+
+// Keep decimal differences exact, including at the 20% comparison boundary.
+function decimalParts(value) {
+  const [decimal, exponent = '0'] = value.split('e');
+  const [whole, fraction = ''] = decimal.split('.');
+  return {
+    digits: BigInt(whole + fraction),
+    places: fraction.length - Number(exponent)
+  };
+}
+
+function formatUsage(usage, places) {
+  const absolute = usage < 0n ? -usage : usage;
+  const scale = 10n ** BigInt(places);
+  const fraction = (absolute % scale).toString().padStart(places, '0').replace(/0+$/, '');
+  const whole = numberFormat.format(absolute / scale);
+  return (usage < 0n ? '−' : '') + whole + (fraction ? '.' + fraction : '');
+}
+
+function renderHistory() {
+  const readings = Object.keys(localStorage)
+    .filter(key => key.startsWith(storagePrefix))
+    .sort().map(key => {
+      const value = localStorage.getItem(key);
+      return { month: key.slice(storagePrefix.length), value, ...decimalParts(value) };
+    });
+  const places = readings.reduce((max, reading) => Math.max(max, reading.places), 0);
+  let previousReading = null;
+  let previousUsage = null;
+  const entries = readings.map(entry => {
+    const currentReading = entry.digits * 10n ** BigInt(places - entry.places);
+    const usage = previousReading === null ? null : currentReading - previousReading;
+    const canCompare = previousUsage > 0n;
+    const abnormal = canCompare && usage * 5n > previousUsage * 6n;
+    previousReading = currentReading;
+    previousUsage = usage;
+    return {
+      month: entry.month,
+      reading: numberFormat.format(Number(entry.value)),
+      usage: usage === null ? 'Baseline' : formatUsage(usage, places),
+      comparison: abnormal ? 'Abnormal use' : canCompare ? 'Within threshold' : 'No comparison',
+      abnormal
+    };
+  }).reverse();
+
+  function monthElement(entry) {
+    const time = document.createElement('time');
+    time.dateTime = entry.month;
+    time.textContent = monthFormat.format(new Date(entry.month + '-01T00:00:00Z'));
+    return time;
+  }
+
+  function addComparison(element, entry) {
+    if (entry.abnormal) {
+      const badge = document.createElement('span');
+      badge.className = 'badge';
+      badge.textContent = entry.comparison;
+      element.append(badge);
+    } else {
+      element.textContent = entry.comparison;
+    }
+  }
+
+  const labels = ['Month:', 'Meter reading:', 'Monthly usage:', 'Comparison status:'];
+  const cards = entries.map(entry => {
+    const card = document.createElement('li');
+    const details = document.createElement('dl');
+    for (const [index, text] of labels.entries()) {
+      const label = document.createElement('dt');
+      label.textContent = text;
+      const value = document.createElement('dd');
+      if (index === 0) {
+        value.append(monthElement(entry));
+      } else if (index === 3) {
+        addComparison(value, entry);
+      } else {
+        value.className = 'meter-value';
+        const amount = index === 1 ? entry.reading : entry.usage;
+        value.textContent = amount === 'Baseline' ? amount : amount + ' kWh';
+      }
+      details.append(label, value);
+    }
+    card.append(details);
+    return card;
+  });
+
+  const body = historyTable.tBodies[0];
+  body.replaceChildren();
+  for (const entry of entries) {
+    const row = body.insertRow();
+    row.insertCell().append(monthElement(entry));
+    row.insertCell().textContent = entry.reading;
+    row.insertCell().textContent = entry.usage;
+    addComparison(row.insertCell(), entry);
+  }
+
+  historyCards.replaceChildren(...cards);
+  historyTable.hidden = entries.length === 0;
+  historyCards.hidden = entries.length === 0;
+  empty.hidden = entries.length > 0;
+}
+
+function showFieldError(input, message) {
+  const requiredError = document.getElementById(input.id + '-required');
+  const missing = Boolean(message) && message === requiredError.textContent;
+  requiredError.classList.toggle('visible', missing);
+  document.getElementById(input.id + '-error').textContent = missing ? '' : message;
+  if (message) input.setAttribute('aria-invalid', 'true');
+  else input.removeAttribute('aria-invalid');
+}
+
+function refreshHistory() {
+  try {
+    renderHistory();
+  } catch {
+    storageError.textContent = 'Browser storage is unavailable. Check your browser settings to use this log.';
+  }
+}
+
+
+const exampleReadings = [
+  ['2026-09', '1000'],
+  ['2026-10', '1120'],
+  ['2026-11', '1270']
+];
+
+try {
+  if (!Object.keys(localStorage).some(key => key.startsWith(storagePrefix))) {
+    for (const [exampleMonth, value] of exampleReadings) {
+      localStorage.setItem(storagePrefix + exampleMonth, value);
+    }
+  }
+} catch {
+  // The app reports when the browser blocks local storage.
+}
+
+month.max = currentMonth();
+refreshHistory();
+window.addEventListener('storage', event => {
+  if (event.key === null || event.key.startsWith(storagePrefix)) refreshHistory();
+});
+
+for (const input of [month, reading]) {
+  input.addEventListener('input', () => {
+    showFieldError(input, '');
+    status.textContent = '';
+  });
+}
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  const button = form.querySelector('button');
+  if (button.disabled) return;
+  status.textContent = '';
+  storageError.textContent = '';
+  const selectedMonth = month.value.trim();
+  const enteredReading = reading.value.trim();
+  const numericReading = Number(enteredReading);
+  month.max = currentMonth();
+
+  let monthError = '';
+  if (!selectedMonth) monthError = 'Enter a month.';
+  else if (!monthPattern.test(selectedMonth) || selectedMonth.startsWith('0000')) monthError = 'Enter a valid month in YYYY-MM format.';
+  else if (selectedMonth > month.max) monthError = 'Choose this month or an earlier month.';
+
+  let readingError = '';
+  if (!enteredReading) readingError = 'Enter a meter reading.';
+  else if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(enteredReading) || !Number.isFinite(numericReading)) {
+    readingError = 'Enter a number in kWh, such as 12450.5.';
+  } else if (numericReading <= 0) readingError = 'Enter a reading greater than zero.';
+
+  const key = storagePrefix + selectedMonth;
+  const duplicateError = 'A reading already exists for this month.';
+  try {
+    if (!monthError && localStorage.getItem(key) !== null) monthError = duplicateError;
+  } catch {
+    // The save attempt below reports unavailable storage for a valid entry.
+  }
+
+  showFieldError(month, monthError);
+  showFieldError(reading, readingError);
+  if (monthError || readingError) {
+    (monthError ? month : reading).focus();
+    return;
+  }
+
+  function save() {
+    if (localStorage.getItem(key) !== null) return false;
+    localStorage.setItem(key, String(numericReading));
+    return true;
+  }
+
+  try {
+    button.disabled = true;
+    // Local HTML files can expose Web Locks even when the browser blocks lock requests.
+    const canLock = location.protocol !== 'file:' && navigator.locks;
+    const saved = canLock ? await navigator.locks.request(key, save) : save();
+    if (!saved) {
+      showFieldError(month, duplicateError);
+      month.focus();
+      return;
+    }
+    form.reset();
+    status.textContent = 'Reading saved.';
+    refreshHistory();
+    month.focus();
+  } catch {
+    storageError.textContent = 'Could not save this reading. Check that browser storage is available and try again.';
+  } finally {
+    button.disabled = false;
+  }
+});
+form.classList.add('validation-ready');
+</script>
+</body>
+</html>
