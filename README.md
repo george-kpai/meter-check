@@ -1,0 +1,41 @@
+# Meter Check
+
+Session 4 personal app, material edition `open-shed-session-04-personal-sites-v2`.
+
+## Purpose
+
+A browser-local log for synthetic monthly electricity meter readings. Save a reading, inspect usage since the previous recorded month, and see an abnormal-use flag when usage is more than 20% above the previous positive usage interval. This is a learning demonstration, not a billing or diagnostic tool.
+
+## Run
+
+Open `index.html` in a modern browser with JavaScript and local storage enabled. Alternatively, from this folder run `python -m http.server 8045 --bind 127.0.0.1` and open `http://127.0.0.1:8045/`. No package installation, API key or external service is required.
+
+An empty log is seeded with synthetic readings: September 2026 = 1000, October = 1120, November = 1270. Changes remain in this browser and origin; they do not follow another device or hosted URL.
+
+## Source and actual checks
+
+Recovered from the learner's Git bundle at `a5cb468dc5b62c9698c5a5322b9ec8a4277876b2`. The app source was not changed during recovery. The following checks were operated by Codex through the browser on 27 November 2026, Europe/London, against that commit served on localhost. They are local observations, not learner-operated checks, GitHub CI or hosted-demo checks.
+
+| Check | Expected | Observed |
+| --- | --- | --- |
+| Main action | Save August 2026 = 900; show success and a new oldest row. | `Reading saved.` appeared; August was 900 and Baseline. September usage became 100, October 120, November 150 with Abnormal use. |
+| Empty input | Saving blank fields should show errors without adding a reading. | `Enter a month.` and `Enter a meter reading.` appeared; the original three rows remained. |
+| Narrow window and repeated action | At a 375 × 375 CSS viewport, show labelled cards instead of the table; save July 2026 = 800. | Cards showed all four labels newest first and retained November's Abnormal use badge. Saving succeeded and July appeared as Baseline. DOM measurements reported viewport width 375 and document scroll width 360. |
+| Reload | Previously saved August reading should remain. | August 2026 = 900 remained after page reload. |
+
+## Reviewed improvement and provenance
+
+The original Meter Check chat contains George's report that a 375 × 375 browser test still showed a table. George requested stacked mobile cards, then specified a 480px breakpoint. The final HTML contains both representations and CSS selects cards at widths up to 480px and the table above that width. The current repeat check confirmed cards at 375px. The original problem is learner-reported in the earlier chat; this repository's single original commit does not contain the before version. Preserve the original chat/screenshots as private before evidence rather than reconstructing or inventing it.
+
+## Review, privacy and limits
+
+- This source contains synthetic examples and browser-local storage; no network calls, external assets or credentials were found in the HTML review.
+- There is no account system, cloud sync, editing or deletion control. Clearing browser data may remove readings.
+- Usage is the difference between recorded entries, even if months are skipped. Decreasing cumulative readings are accepted and can produce negative usage. Real meter rollover/replacement and billing rules are not implemented.
+- Browser storage failures are reported. Cross-device support and all browser combinations have not been established.
+- README was prepared by Codex. The earlier chat records George's instructions/review and AI-assisted implementation. George must review this account and provide his personal explanation and declaration.
+- GitHub publication, matching hosted version, hosted main-action repeat and teacher access remain pending. An existing owner-only Sites version has a different source commit; its URL must not be presented as proof of this exact recovered version without reconciliation.
+
+## Submission handoff
+
+Submit only after approving the repository and deployment, confirming the final full commit, repeating the hosted main action, and arranging teacher access. If this README or hosting configuration is committed, use the final tested descendant commit for submission and retain the original recovery commit in history. Personal declarations and final submission belong to George.
