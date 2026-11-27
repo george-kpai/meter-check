@@ -25,7 +25,7 @@ Recovered from the learner's Git bundle at `a5cb468dc5b62c9698c5a5322b9ec8a42778
 
 ## Reviewed improvement and provenance
 
-The original Meter Check chat contains George's report that a 375 × 375 browser test still showed a table. George requested stacked mobile cards, then specified a 480px breakpoint. The final HTML contains both representations and CSS selects cards at widths up to 480px and the table above that width. The current repeat check confirmed cards at 375px. The original problem is learner-reported in the earlier chat; this repository's single original commit does not contain the before version. Preserve the original chat/screenshots as private before evidence rather than reconstructing or inventing it.
+The original Meter Check chat contains report that a 375 × 375 browser test still showed a table. I requested stacked mobile cards, then specified a 480px breakpoint. The final HTML contains both representations and CSS selects cards at widths up to 480px and the table above that width. The current repeat check confirmed cards at 375px. The original problem is reported in the earlier chat; this repository's single original commit does not contain the before version. 
 
 ## Review, privacy and limits
 
@@ -33,9 +33,9 @@ The original Meter Check chat contains George's report that a 375 × 375 browser
 - There is no account system, cloud sync, editing or deletion control. Clearing browser data may remove readings.
 - Usage is the difference between recorded entries, even if months are skipped. Decreasing cumulative readings are accepted and can produce negative usage. Real meter rollover/replacement and billing rules are not implemented.
 - Browser storage failures are reported. Cross-device support and all browser combinations have not been established.
-- README was prepared by Codex. The earlier chat records George's instructions/review and AI-assisted implementation. George must review this account and provide his personal explanation and declaration.
-- GitHub publication, matching hosted version, hosted main-action repeat and teacher access remain pending. An existing owner-only Sites version has a different source commit; its URL must not be presented as proof of this exact recovered version without reconciliation.
+- README was prepared by Codex. The earlier chat records instructions/review and AI-assisted implementation. Trainee must review this account and provide personal explanation and declaration.
+- GitHub publication, matching hosted version, hosted main-action repeat and teacher access remain pending. An existing owner-only Sites version has a different source commit; reconcilliation must be done before submission.
 
 ## Submission handoff
 
-Submit only after approving the repository and deployment, confirming the final full commit, repeating the hosted main action, and arranging teacher access. If this README or hosting configuration is committed, use the final tested descendant commit for submission and retain the original recovery commit in history. Personal declarations and final submission belong to George.
+Submit only after approving the repository and deployment, confirming the final full commit, repeating the hosted main action, and arranging teacher access. If this README or hosting configuration is committed, use the final tested descendant commit for submission and retain the original recovery commit in history. Personal declarations and final submission belong to the Trainee.
