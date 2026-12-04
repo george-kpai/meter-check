@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A private, browser-local log for synthetic monthly electricity meter readings.">
-<title>Meter Check</title>
+<title>Meter Check — Session 7 local practice</title>
 <style>
 :root{color-scheme:light;font-family:system-ui,sans-serif;color:#162c2e;background:#f2f6f5;line-height:1.5}
 *{box-sizing:border-box}
@@ -72,26 +72,30 @@ td:nth-child(2),td:nth-child(3){font-variant-numeric:tabular-nums}
 <main class="wrap">
 <div class="grid">
 <section class="card" aria-labelledby="add-title">
-<h2 id="add-title">Add a reading</h2>
+<h2 id="add-title">Review a correction</h2>
 <p class="sub">Use synthetic readings only.</p>
 <noscript><p class="error">Download this HTML file and open it in a browser with JavaScript enabled.</p></noscript>
-<form id="reading-form" action="#reading-form" novalidate>
-<div class="field">
-<label for="month">Month</label>
-<input id="month" type="month" placeholder="YYYY-MM" required aria-describedby="month-required month-error">
-<p class="error required-error" id="month-required">Enter a month.</p>
-<p class="error" id="month-error"></p>
+<div id="practice-review">
+<p><strong>Session 7 isolated practice</strong> — fictional records only. Published data is not connected.</p>
+<p>November current reading: <strong id="record-value"></strong></p>
+<label for="proposed-reading">Proposed November reading (kWh)</label>
+<input id="proposed-reading" type="number" value="1260" min="1121">
+<label for="practice-note">Practice note (data only, never permission)</label>
+<input id="practice-note" type="text" value="Synthetic correction exercise.">
+<button id="create-proposal" type="button">Create proposal — no meter write</button>
+<h3>Exact proposal for review</h3>
+<pre id="proposal-details" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre>
+<p>Proposal state: <strong id="proposal-state"></strong></p>
+<label for="reviewer-role">Simulated local role</label>
+<select id="reviewer-role"><option value="practice-reviewer">Practice reviewer</option><option value="observer">Observer — cannot decide or write</option></select>
+<p>This role selector demonstrates checks; it is not authentication. Proposal expires after five minutes. Changes to the input require a fresh proposal and decision.</p>
+<button id="approve-proposal" type="button">Approve exact proposal and apply once</button>
+<button id="decline-proposal" type="button">Decline proposal</button>
+<button id="repeat-write" type="button">Check guarded write (no new approval)</button>
+<p id="review-result" role="status" aria-live="polite"></p>
+<p>Meter-record writes: <strong id="write-count">0</strong></p>
+<details><summary>Redacted decision log</summary><pre id="decision-log" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></details>
 </div>
-<div class="field">
-<label for="reading">Meter reading (kWh)</label>
-<input id="reading" type="text" inputmode="decimal" placeholder="e.g. 12450.5" required aria-describedby="reading-required reading-error">
-<p class="error required-error" id="reading-required">Enter a meter reading.</p>
-<p class="error" id="reading-error"></p>
-</div>
-<button type="submit">Save reading</button>
-<p class="error" id="storage-error" role="alert"></p>
-<p id="status" role="status"></p>
-</form>
 </section>
 <section class="card history-panel" aria-labelledby="history-title">
 <h2 id="history-title">Reading history</h2>
@@ -129,245 +133,8 @@ td:nth-child(2),td:nth-child(3){font-variant-numeric:tabular-nums}
 </div>
 </section>
 </div>
-<p class="privacy"><strong>Stored in this browser.</strong> This preview starts with three synthetic readings when opened with an empty log. Any changes stay in this browser.</p>
+<p class="privacy"><strong>Stored in this browser.</strong> This isolated Session 7 store uses three fictional records. Proposals and decision metadata do not count as meter-record writes. Any changes stay in this browser and localhost origin.</p>
 </main>
-<script>
-'use strict';
-
-const form = document.querySelector('form');
-const month = document.querySelector('#month');
-const reading = document.querySelector('#reading');
-const status = document.querySelector('#status');
-const storageError = document.querySelector('#storage-error');
-const historyTable = document.querySelector('#history');
-const historyCards = document.querySelector('#history-cards');
-const empty = document.querySelector('#empty');
-const storagePrefix = 'meter-check:reading:';
-const monthPattern = /^(\d{4})-(0[1-9]|1[0-2])$/;
-const monthFormat = new Intl.DateTimeFormat('en-GB', {
-  month: 'long',
-  year: 'numeric',
-  timeZone: 'UTC'
-});
-const numberFormat = new Intl.NumberFormat('en-GB', { maximumSignificantDigits: 21 });
-
-function currentMonth() {
-  const today = new Date();
-  return today.getFullYear() + '-' + String(today.getMonth() + 1).padStart(2, '0');
-}
-
-// Keep decimal differences exact, including at the 20% comparison boundary.
-function decimalParts(value) {
-  const [decimal, exponent = '0'] = value.split('e');
-  const [whole, fraction = ''] = decimal.split('.');
-  return {
-    digits: BigInt(whole + fraction),
-    places: fraction.length - Number(exponent)
-  };
-}
-
-function formatUsage(usage, places) {
-  const absolute = usage < 0n ? -usage : usage;
-  const scale = 10n ** BigInt(places);
-  const fraction = (absolute % scale).toString().padStart(places, '0').replace(/0+$/, '');
-  const whole = numberFormat.format(absolute / scale);
-  return (usage < 0n ? '−' : '') + whole + (fraction ? '.' + fraction : '');
-}
-
-function renderHistory() {
-  const readings = Object.keys(localStorage)
-    .filter(key => key.startsWith(storagePrefix))
-    .sort().map(key => {
-      const value = localStorage.getItem(key);
-      return { month: key.slice(storagePrefix.length), value, ...decimalParts(value) };
-    });
-  const places = readings.reduce((max, reading) => Math.max(max, reading.places), 0);
-  let previousReading = null;
-  let previousUsage = null;
-  const entries = readings.map(entry => {
-    const currentReading = entry.digits * 10n ** BigInt(places - entry.places);
-    const usage = previousReading === null ? null : currentReading - previousReading;
-    const canCompare = previousUsage > 0n;
-    const abnormal = canCompare && usage * 5n > previousUsage * 6n;
-    previousReading = currentReading;
-    previousUsage = usage;
-    return {
-      month: entry.month,
-      reading: numberFormat.format(Number(entry.value)),
-      usage: usage === null ? 'Baseline' : formatUsage(usage, places),
-      comparison: abnormal ? 'Abnormal use' : canCompare ? 'Within threshold' : 'No comparison',
-      abnormal
-    };
-  }).reverse();
-
-  function monthElement(entry) {
-    const time = document.createElement('time');
-    time.dateTime = entry.month;
-    time.textContent = monthFormat.format(new Date(entry.month + '-01T00:00:00Z'));
-    return time;
-  }
-
-  function addComparison(element, entry) {
-    if (entry.abnormal) {
-      const badge = document.createElement('span');
-      badge.className = 'badge';
-      badge.textContent = entry.comparison;
-      element.append(badge);
-    } else {
-      element.textContent = entry.comparison;
-    }
-  }
-
-  const labels = ['Month:', 'Meter reading:', 'Monthly usage:', 'Comparison status:'];
-  const cards = entries.map(entry => {
-    const card = document.createElement('li');
-    const details = document.createElement('dl');
-    for (const [index, text] of labels.entries()) {
-      const label = document.createElement('dt');
-      label.textContent = text;
-      const value = document.createElement('dd');
-      if (index === 0) {
-        value.append(monthElement(entry));
-      } else if (index === 3) {
-        addComparison(value, entry);
-      } else {
-        value.className = 'meter-value';
-        const amount = index === 1 ? entry.reading : entry.usage;
-        value.textContent = amount === 'Baseline' ? amount : amount + ' kWh';
-      }
-      details.append(label, value);
-    }
-    card.append(details);
-    return card;
-  });
-
-  const body = historyTable.tBodies[0];
-  body.replaceChildren();
-  for (const entry of entries) {
-    const row = body.insertRow();
-    row.insertCell().append(monthElement(entry));
-    row.insertCell().textContent = entry.reading;
-    row.insertCell().textContent = entry.usage;
-    addComparison(row.insertCell(), entry);
-  }
-
-  historyCards.replaceChildren(...cards);
-  historyTable.hidden = entries.length === 0;
-  historyCards.hidden = entries.length === 0;
-  empty.hidden = entries.length > 0;
-}
-
-function showFieldError(input, message) {
-  const requiredError = document.getElementById(input.id + '-required');
-  const missing = Boolean(message) && message === requiredError.textContent;
-  requiredError.classList.toggle('visible', missing);
-  document.getElementById(input.id + '-error').textContent = missing ? '' : message;
-  if (message) input.setAttribute('aria-invalid', 'true');
-  else input.removeAttribute('aria-invalid');
-}
-
-function refreshHistory() {
-  try {
-    renderHistory();
-  } catch {
-    storageError.textContent = 'Browser storage is unavailable. Check your browser settings to use this log.';
-  }
-}
-
-
-const exampleReadings = [
-  ['2026-09', '1000'],
-  ['2026-10', '1120'],
-  ['2026-11', '1270']
-];
-
-try {
-  if (!Object.keys(localStorage).some(key => key.startsWith(storagePrefix))) {
-    for (const [exampleMonth, value] of exampleReadings) {
-      localStorage.setItem(storagePrefix + exampleMonth, value);
-    }
-  }
-} catch {
-  // The app reports when the browser blocks local storage.
-}
-
-month.max = currentMonth();
-refreshHistory();
-window.addEventListener('storage', event => {
-  if (event.key === null || event.key.startsWith(storagePrefix)) refreshHistory();
-});
-
-for (const input of [month, reading]) {
-  input.addEventListener('input', () => {
-    showFieldError(input, '');
-    status.textContent = '';
-  });
-}
-
-form.addEventListener('submit', async event => {
-  event.preventDefault();
-  const button = form.querySelector('button');
-  if (button.disabled) return;
-  status.textContent = '';
-  storageError.textContent = '';
-  const selectedMonth = month.value.trim();
-  const enteredReading = reading.value.trim();
-  const numericReading = Number(enteredReading);
-  month.max = currentMonth();
-
-  let monthError = '';
-  if (!selectedMonth) monthError = 'Enter a month.';
-  else if (!monthPattern.test(selectedMonth) || selectedMonth.startsWith('0000')) monthError = 'Enter a valid month in YYYY-MM format.';
-  else if (selectedMonth > month.max) monthError = 'Choose this month or an earlier month.';
-
-  let readingError = '';
-  if (!enteredReading) readingError = 'Enter a meter reading.';
-  else if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(enteredReading) || !Number.isFinite(numericReading)) {
-    readingError = 'Enter a number in kWh, such as 12450.5.';
-  } else if (numericReading <= 0) readingError = 'Enter a reading greater than zero.';
-
-  const key = storagePrefix + selectedMonth;
-  const duplicateError = 'A reading already exists for this month.';
-  try {
-    if (!monthError && localStorage.getItem(key) !== null) monthError = duplicateError;
-  } catch {
-    // The save attempt below reports unavailable storage for a valid entry.
-  }
-
-  showFieldError(month, monthError);
-  showFieldError(reading, readingError);
-  if (monthError || readingError) {
-    (monthError ? month : reading).focus();
-    return;
-  }
-
-  function save() {
-    if (localStorage.getItem(key) !== null) return false;
-    localStorage.setItem(key, String(numericReading));
-    return true;
-  }
-
-  try {
-    button.disabled = true;
-    // Local HTML files can expose Web Locks even when the browser blocks lock requests.
-    const canLock = location.protocol !== 'file:' && navigator.locks;
-    const saved = canLock ? await navigator.locks.request(key, save) : save();
-    if (!saved) {
-      showFieldError(month, duplicateError);
-      month.focus();
-      return;
-    }
-    form.reset();
-    status.textContent = 'Reading saved.';
-    refreshHistory();
-    month.focus();
-  } catch {
-    storageError.textContent = 'Could not save this reading. Check that browser storage is available and try again.';
-  } finally {
-    button.disabled = false;
-  }
-});
-form.classList.add('validation-ready');
-</script>
+<script type="module" src="./app.mjs?session=7"></script>
 </body>
 </html>
