@@ -1,5 +1,7 @@
 # Meter Check
 
+**Session 9 local classroom practice:** see [SESSION-09.md](SESSION-09.md). Run `python serve-session09.py` and open http://127.0.0.1:8089/ for the read-only Chatbot. Live model and trace checks remain pending. Earlier session notes below are historical.
+
 **Session 8 local practice:** start with [SESSION-08.md](SESSION-08.md). It documents the evidence panel, original visual inspection, labelled replay, zero-write checks and local preview on port 8088. Session 7/4 notes below are historical context. No Session 8 deployment has occurred.
 
 **Session 7 local practice:** this branch contains an isolated approval-before-write exercise. Start with [SESSION-07.md](SESSION-07.md) for current run instructions and limitations, and [SESSION-07-OBSERVATIONS.md](SESSION-07-OBSERVATIONS.md) for attributed human observations. The Session 4 notes below are preserved historical evidence, not the current branch's run instructions. Nothing on this branch has been deployed.

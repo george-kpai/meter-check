@@ -1,7 +1,8 @@
+import { mountChatbot } from './chatbot.mjs';
 import { initialState, createReviewStore } from './review.mjs';
 import { mountEvidencePanel } from './evidence-ui.mjs';
 // New origin and key preserve the passed Session 7 practice evidence.
-const STORE_KEY = 'meter-check:session08:practice:v1';
+const STORE_KEY = 'meter-check:session09:practice:v1';
 const $ = id => document.getElementById(id);
 const adapter = {
   read: () => JSON.parse(localStorage.getItem(STORE_KEY) || JSON.stringify(initialState())),
@@ -75,3 +76,5 @@ mountEvidencePanel(()=>store.read(),draft=>transaction(()=>{
   if(result.ok){displayed=result.proposal;$('proposed-reading').value=String(draft.proposed);}
   return result;
 }));
+
+mountChatbot(() => store.read());

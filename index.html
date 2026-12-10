@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A private, browser-local log for synthetic monthly electricity meter readings.">
-<title>Meter Check — Session 8 evidence practice</title>
+<title>Meter Check — Session 9 chatbot practice</title>
 <style>
 :root{color-scheme:light;font-family:system-ui,sans-serif;color:#162c2e;background:#f2f6f5;line-height:1.5}
 *{box-sizing:border-box}
@@ -77,6 +77,20 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.875rem;background:#f2
 <p>Your monthly electricity meter log.</p>
 </div></header>
 <main class="wrap">
+<section class="card" aria-labelledby="chatbot-title">
+<h2 id="chatbot-title">Chatbot</h2>
+<p><strong>Local classroom practice</strong> — fictional records, read-only deterministic question matching. No live OpenAI call.</p>
+<p>Live checks pending: selected model, reported model and matching trace ID are unavailable. OPENAI_MODEL is not configured for this local-only mode.</p>
+<p>Practice supports “What is the saved [month] 2026 meter reading?” for September through December. It reads the same current records as Reading history; evidence proposals are not saved readings.</p>
+<form id="chatbot-form">
+<label for="chatbot-question">Your meter question</label>
+<input id="chatbot-question" type="text" required maxlength="500" value="What is the saved November 2026 meter reading?">
+<button type="submit">Ask read-only chatbot</button>
+</form>
+<div role="status" aria-live="polite"><p id="chatbot-reply">Ask a question to check a saved record.</p><p id="chatbot-source">Source: Not checked yet.</p></div>
+</section>
+
+
 <section class="card evidence-panel" aria-labelledby="evidence-title">
 <h2 id="evidence-title">Check November evidence</h2>
 <p>Local, synthetic MC-DEMO-01 evidence. Compare sources before preparing a correction.</p>
@@ -108,7 +122,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.875rem;background:#f2
 <p class="sub">Use synthetic readings only.</p>
 <noscript><p class="error">Download this HTML file and open it in a browser with JavaScript enabled.</p></noscript>
 <div id="practice-review">
-<p><strong>Sessions 7–8 isolated practice</strong> — fictional records only. Published data is not connected.</p>
+<p><strong>Session 9 isolated practice</strong> — fictional records only. Published data is not connected.</p>
 <p>November current reading: <strong id="record-value"></strong></p>
 <label for="proposed-reading">Proposed November reading (kWh)</label>
 <input id="proposed-reading" type="number" value="1260" min="1121">
@@ -165,8 +179,8 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.875rem;background:#f2
 </div>
 </section>
 </div>
-<p class="privacy"><strong>Stored in this browser.</strong> This isolated Session 8 store uses three fictional records. Proposals and decision metadata do not count as meter-record writes. Any changes stay in this browser and localhost origin.</p>
+<p class="privacy"><strong>Stored in this browser.</strong> This isolated Session 9 store uses three fictional records. Proposals and decision metadata do not count as meter-record writes. Any changes stay in this browser and localhost origin.</p>
 </main>
-<script type="module" src="./app.mjs?session=8"></script>
+<script type="module" src="./app.mjs?session=9"></script>
 </body>
 </html>
