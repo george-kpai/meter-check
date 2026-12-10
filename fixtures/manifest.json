@@ -1,0 +1,26 @@
+{
+  "november-correction-note.pdf": {
+    "sha256": "c193382891510271525f4a9eda43c46a39e01d280e442feb00a0919fe206f4e6",
+    "bytes": 2457
+  },
+  "november-meter-clear.png": {
+    "sha256": "c25ea8ac5b76640abd3af29a86f1155681584cf7f962be488608b71581acabe5",
+    "bytes": 37089
+  },
+  "november-meter-conflict.png": {
+    "sha256": "b3584c8caf0752e5459cf9051ee477a0d37ea60674325f08ae12cbbc4115ed87",
+    "bytes": 37150
+  },
+  "november-meter-cropped.png": {
+    "sha256": "f8282942cd138fe9748b4eeb704f028e0047b637253ed01bf217798e5731b439",
+    "bytes": 18289
+  },
+  "unreadable.png": {
+    "sha256": "c6d4626e1a9f45cdc11990cc99054fd6180565bbfc4668d39e417df8565d7988",
+    "bytes": 55
+  },
+  "unsupported.csv": {
+    "sha256": "7ecdb97b7c7df055424187c4316e4a9408232f055f60f850a19b248b6c778646",
+    "bytes": 49
+  }
+}

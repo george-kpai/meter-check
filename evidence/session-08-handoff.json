@@ -1,0 +1,7 @@
+{
+  "result": "Evidence draft handed to the Session 7 review step. Inspect its exact values and expiry. No approval was given by evidence processing.",
+  "proposal": "{\n  \"proposalId\": \"694506df-8fe7-4524-b1bd-0d6a4e1bae41\",\n  \"action\": \"correct-reading\",\n  \"target\": \"2026-11\",\n  \"current\": \"1270 kWh\",\n  \"proposed\": \"1260 kWh\",\n  \"recordVersion\": 1,\n  \"expiresAt\": \"2026-12-10T02:52:23.967Z\"\n}",
+  "proposalState": "pending",
+  "current": "1270 kWh (version 1)",
+  "writes": "0"
+}

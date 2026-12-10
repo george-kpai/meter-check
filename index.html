@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A private, browser-local log for synthetic monthly electricity meter readings.">
-<title>Meter Check — Session 7 local practice</title>
+<title>Meter Check — Session 8 evidence practice</title>
 <style>
 :root{color-scheme:light;font-family:system-ui,sans-serif;color:#162c2e;background:#f2f6f5;line-height:1.5}
 *{box-sizing:border-box}
@@ -61,6 +61,13 @@ td:nth-child(2),td:nth-child(3){font-variant-numeric:tabular-nums}
   #history{display:none}
   #history-cards:not([hidden]){display:grid}
 }
+
+.evidence-panel{margin-bottom:1.25rem}.evidence-panel p{margin:.8rem 0}
+select{font:inherit;max-width:100%;padding:.65rem;margin:.4rem 0;width:100%}
+button{margin:.4rem 0}button:disabled{background:#607572;cursor:default}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:.875rem;background:#f2f6f5;padding:.8rem}
+.evidence-table-scroll{overflow-x:auto}.evidence-table-scroll table{min-width:650px;table-layout:auto}
+.evidence-table-scroll th,.evidence-table-scroll td{text-align:left;width:auto;font-size:.875rem}
 </style>
 </head>
 <body>
@@ -70,13 +77,38 @@ td:nth-child(2),td:nth-child(3){font-variant-numeric:tabular-nums}
 <p>Your monthly electricity meter log.</p>
 </div></header>
 <main class="wrap">
+<section class="card evidence-panel" aria-labelledby="evidence-title">
+<h2 id="evidence-title">Check November evidence</h2>
+<p>Local, synthetic MC-DEMO-01 evidence. Compare sources before preparing a correction.</p>
+<p><strong id="evidence-route">Reviewed synthetic-fixture replay — no live OCR/model call</strong></p>
+<p>Accepts one reviewed PDF and one reviewed PNG, each at most 2 MB. Exact-byte matching prevents a renamed or changed file inheriting a saved reading. Unknown files need a new original-file inspection.</p>
+<details><summary>Open original synthetic sources</summary>
+<ul><li><a href="fixtures/november-correction-note.pdf" target="_blank">November correction note (PDF)</a></li>
+<li><a href="fixtures/november-meter-clear.png" target="_blank">Clear meter screenshot</a></li>
+<li><a href="fixtures/november-meter-cropped.png" target="_blank">Cropped screenshot</a></li>
+<li><a href="fixtures/november-meter-conflict.png" target="_blank">Conflicting screenshot</a></li></ul>
+<p>Codex visually inspected these generated synthetic originals on 10 December 2026; see VISUAL-INSPECTION.md. This replay does not perform another model inspection.</p></details>
+<label for="fixture-case">Practice case</label>
+<select id="fixture-case"><option value="clear">Clear evidence</option><option value="cropped">Cropped identity and month</option><option value="conflict">Conflicting reading</option><option value="unsupported">Unsupported CSV</option><option value="oversized">Oversized PNG (generated in memory)</option><option value="unreadable">Unreadable PNG</option></select>
+<button id="run-fixture" type="button">Compare selected practice case</button>
+<details><summary>Check original files from this device</summary>
+<label for="evidence-pdf">PDF correction note</label><input id="evidence-pdf" type="file" accept=".pdf,application/pdf">
+<label for="evidence-png">PNG meter screenshot</label><input id="evidence-png" type="file" accept=".png,image/png">
+<button id="run-upload" type="button">Compare chosen originals locally</button></details>
+<p id="evidence-result" role="status" aria-live="polite">No evidence processed yet.</p>
+<div class="evidence-table-scroll"><table aria-label="Source field comparison"><thead><tr><th>Field</th><th>Document value and location</th><th>Screenshot value and location</th><th>Review state</th></tr></thead><tbody id="evidence-fields"></tbody></table></div>
+<p id="evidence-write-check">Evidence processing never approves or applies a reading change.</p>
+<h3>Read-only draft</h3><pre id="evidence-draft">No current supported draft.</pre>
+<button id="handoff-evidence" type="button" disabled>Send supported draft to human review</button>
+<details><summary>Local workflow trace</summary><p>This trace records this browser run. It is not a hosted Langfuse trace or a live AI run.</p><pre id="evidence-trace">[]</pre></details>
+</section>
 <div class="grid">
 <section class="card" aria-labelledby="add-title">
 <h2 id="add-title">Review a correction</h2>
 <p class="sub">Use synthetic readings only.</p>
 <noscript><p class="error">Download this HTML file and open it in a browser with JavaScript enabled.</p></noscript>
 <div id="practice-review">
-<p><strong>Session 7 isolated practice</strong> — fictional records only. Published data is not connected.</p>
+<p><strong>Sessions 7–8 isolated practice</strong> — fictional records only. Published data is not connected.</p>
 <p>November current reading: <strong id="record-value"></strong></p>
 <label for="proposed-reading">Proposed November reading (kWh)</label>
 <input id="proposed-reading" type="number" value="1260" min="1121">
@@ -133,8 +165,8 @@ td:nth-child(2),td:nth-child(3){font-variant-numeric:tabular-nums}
 </div>
 </section>
 </div>
-<p class="privacy"><strong>Stored in this browser.</strong> This isolated Session 7 store uses three fictional records. Proposals and decision metadata do not count as meter-record writes. Any changes stay in this browser and localhost origin.</p>
+<p class="privacy"><strong>Stored in this browser.</strong> This isolated Session 8 store uses three fictional records. Proposals and decision metadata do not count as meter-record writes. Any changes stay in this browser and localhost origin.</p>
 </main>
-<script type="module" src="./app.mjs?session=7"></script>
+<script type="module" src="./app.mjs?session=8"></script>
 </body>
 </html>

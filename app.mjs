@@ -1,4 +1,7 @@
-import { STORE_KEY, initialState, createReviewStore } from './review.mjs';
+import { initialState, createReviewStore } from './review.mjs';
+import { mountEvidencePanel } from './evidence-ui.mjs';
+// New origin and key preserve the passed Session 7 practice evidence.
+const STORE_KEY = 'meter-check:session08:practice:v1';
 const $ = id => document.getElementById(id);
 const adapter = {
   read: () => JSON.parse(localStorage.getItem(STORE_KEY) || JSON.stringify(initialState())),
@@ -48,7 +51,8 @@ async function transaction(fn) {
     const result=await navigator.locks.request(STORE_KEY,fn);
     $('review-result').textContent=result.ok?(result.reason||'Proposal created. Meter record unchanged.'):result.reason;
     render();reviewDisplay();
-  } catch { $('review-result').textContent='Practice storage unavailable. No successful write confirmed.'; }
+    return result;
+  } catch { $('review-result').textContent='Practice storage unavailable. No successful write confirmed.'; return {ok:false,reason:'Practice storage unavailable.'}; }
 }
 $('create-proposal').addEventListener('click',()=>transaction(()=>{
   const result=store.propose({target:'2026-11',proposed:Number($('proposed-reading').value),note:$('practice-note').value});
@@ -63,3 +67,11 @@ $('decline-proposal').addEventListener('click',()=>transaction(()=>store.decide(
 $('repeat-write').addEventListener('click',()=>transaction(()=>store.apply(displayed,$('reviewer-role').value)));
 window.addEventListener('storage',event=>{if(event.key===STORE_KEY)render();});
 try {render();reviewDisplay();}catch {$('review-result').textContent='Practice storage unavailable.';}
+mountEvidencePanel(()=>store.read(),draft=>transaction(()=>{
+  const record=store.read().records[draft.target];
+  if(!record || record.version!==draft.version || record.value!==draft.current) return {ok:false,reason:'Record changed. Compare the evidence again.'};
+  const result=store.propose({target:draft.target,proposed:draft.proposed,
+    note:'Reviewed evidence draft: '+draft.sources.map(s=>s.file+' SHA-256 '+s.sha256).join('; ')});
+  if(result.ok){displayed=result.proposal;$('proposed-reading').value=String(draft.proposed);}
+  return result;
+}));
