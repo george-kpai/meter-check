@@ -1,0 +1,16 @@
+{
+  "name": "meter-check-session-10",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.14.0"
+  },
+  "scripts": {
+    "test:unit": "node --test review.test.mjs evidence.test.mjs chatbot.test.mjs",
+    "test:browser": "node scripts/run-browser.mjs"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "12.9.0",
+    "playwright": "1.62.1"
+  }
+}

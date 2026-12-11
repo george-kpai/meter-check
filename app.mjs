@@ -2,7 +2,7 @@ import { mountChatbot } from './chatbot.mjs';
 import { initialState, createReviewStore } from './review.mjs';
 import { mountEvidencePanel } from './evidence-ui.mjs';
 // New origin and key preserve the passed Session 7 practice evidence.
-const STORE_KEY = 'meter-check:session09:practice:v1';
+const STORE_KEY = 'meter-check:session10:practice:v1';
 const $ = id => document.getElementById(id);
 const adapter = {
   read: () => JSON.parse(localStorage.getItem(STORE_KEY) || JSON.stringify(initialState())),
@@ -77,4 +77,11 @@ mountEvidencePanel(()=>store.read(),draft=>transaction(()=>{
   return result;
 }));
 
-mountChatbot(() => store.read());
+mountChatbot(() => {
+  // Fault injection is opt-in, loopback-only and separate from meter records.
+  const testing = ['127.0.0.1', 'localhost'].includes(location.hostname) &&
+    new URLSearchParams(location.search).get('classroomTests') === '1';
+  if (testing && sessionStorage.getItem('meter-check:test-only-outage') === '1')
+    throw new Error('Simulated local lookup outage');
+  return store.read();
+});
