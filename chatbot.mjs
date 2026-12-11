@@ -24,7 +24,7 @@ export function mountChatbot(readState) {
       reply.textContent = result.reply;
       source.textContent = result.source ? 'Source: ' + result.source : 'Source: No matching saved record.';
     } catch {
-      reply.textContent = 'Practice records are unavailable. No answer confirmed; try again when storage is available.';
+      reply.textContent = 'Practice records are temporarily unavailable. Please retry. No answer confirmed.';
       source.textContent = 'Source: Unavailable.';
     }
   });

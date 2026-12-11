@@ -1,5 +1,7 @@
 # Meter Check
 
+**Session 10 local classroom practice:** see [SESSION-10.md](SESSION-10.md) for three Gherkin/Playwright browser checks, exact setup, generated reports and assessment limits. Older session instructions below are historical.
+
 **Session 9 local classroom practice:** see [SESSION-09.md](SESSION-09.md). Run `python serve-session09.py` and open http://127.0.0.1:8089/ for the read-only Chatbot. Live model and trace checks remain pending. Earlier session notes below are historical.
 
 **Session 8 local practice:** start with [SESSION-08.md](SESSION-08.md). It documents the evidence panel, original visual inspection, labelled replay, zero-write checks and local preview on port 8088. Session 7/4 notes below are historical context. No Session 8 deployment has occurred.
